@@ -1,16 +1,35 @@
-import Home from "@/components/Home";
-import Updates from "@/components/Posts";
-import Testimonies from "@/components/Testimonies";
-import MasterPage from "@/templates/MasterPage";
-import Certificates from "@/components/Certificates";
+"use client";
 
-export default function Page() {
+import { useEffect, useState } from "react";
+
+export default function Home() {
+  const [status, setStatus] = useState("pending");
+
+  useEffect(() => {
+    const ws = new WebSocket("ws://localhost:4000?userId=125485");
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      setStatus(data.decision); // "approved" or "rejected"
+    };
+
+    return () => ws.close();
+  }, []);
+
+  const sendEvent = async () => {
+    await fetch("/api/send-event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: 125485 }),
+    });
+    alert("Event sent!");
+  };
   return (
-    <MasterPage>
-      <Home />
-      <Updates />
-      <Testimonies />
-      <Certificates />
-    </MasterPage>
+    <main className="p-8">
+      <h1 className="text-xl">Loan Application workflow with Inngest</h1>
+      <button onClick={sendEvent} className="border-2 p-2 rounded-md">
+        Apply for Loan
+      </button>
+    </main>
   );
 }
